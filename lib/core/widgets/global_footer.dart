@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:philoxenic_web/core/design_system/colors.dart';
+import 'ui_kit.dart';
 
 class GlobalFooter extends StatelessWidget {
   const GlobalFooter({super.key});
@@ -9,14 +12,11 @@ class GlobalFooter extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            const Color(0xFF0a0a0a),
-            Colors.black,
-          ],
+          colors: [AppColors.surfaceAlt, Colors.black],
         ),
       ),
       child: Padding(
@@ -30,7 +30,7 @@ class GlobalFooter extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (isMobile) _buildMobileFooter() else _buildDesktopFooter(),
+                if (isMobile) _buildMobileFooter(context) else _buildDesktopFooter(context),
                 const SizedBox(height: 48),
                 const Divider(color: Colors.white12),
                 const SizedBox(height: 24),
@@ -43,50 +43,51 @@ class GlobalFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopFooter() {
+  Widget _buildDesktopFooter(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          flex: 2,
-          child: _buildBrandSection(),
-        ),
+        Expanded(flex: 2, child: _buildBrandSection()),
         const SizedBox(width: 80),
         Expanded(
-          child: _buildLinksSection('Pages', [
-            'About',
-            'Products',
-            'Security',
-          ]),
+          child: _buildLinksSection(context, 'Pages', {
+            'About': '/about',
+            'Products': '/products',
+            'Security': '/security',
+          }),
         ),
         Expanded(
-          child: _buildLinksSection('Resources', [
-            'Contact',
-            'Support',
-            'Documentation',
-          ]),
+          child: _buildLinksSection(
+            context,
+            'Resources',
+            {'Contact': '/contact'},
+            // These don't have pages yet - shown, but disabled, instead of
+            // silently doing nothing when tapped like the old plain Text did.
+            comingSoon: const ['Support', 'Documentation'],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMobileFooter() {
+  Widget _buildMobileFooter(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildBrandSection(),
         const SizedBox(height: 32),
-        _buildLinksSection('Pages', [
-          'About',
-          'Products',
-          'Security',
-        ]),
+        _buildLinksSection(context, 'Pages', {
+          'About': '/about',
+          'Products': '/products',
+          'Security': '/security',
+        }),
         const SizedBox(height: 24),
-        _buildLinksSection('Resources', [
-          'Contact',
-          'Support',
-          'Documentation',
-        ]),
+        _buildLinksSection(
+          context,
+          'Resources',
+          {'Contact': '/contact'},
+          comingSoon: const ['Support', 'Documentation'],
+        ),
       ],
     );
   }
@@ -95,36 +96,7 @@ class GlobalFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.spa_outlined,
-                color: Colors.white,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              'Philoxenic',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ],
-        ),
+        const PxBrandMark(),
         const SizedBox(height: 16),
         const Text(
           'Making Life Easier For The Next Person',
@@ -138,10 +110,7 @@ class GlobalFooter extends StatelessWidget {
         const SizedBox(height: 8),
         const Text(
           'Creating powerful, user-friendly software solutions for businesses and individuals.',
-          style: TextStyle(
-            color: Colors.white70,
-            height: 1.6,
-          ),
+          style: TextStyle(color: Colors.white70, height: 1.6),
         ),
         const SizedBox(height: 24),
         Row(
@@ -165,15 +134,20 @@ class GlobalFooter extends StatelessWidget {
         border: Border.all(color: Colors.white24),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(
-        icon,
-        color: Colors.white70,
-        size: 20,
-      ),
+      child: Icon(icon, color: Colors.white70, size: 20),
     );
   }
 
-  Widget _buildLinksSection(String title, List<String> links) {
+  /// [links] maps a visible label to a real route. Anything in
+  /// [comingSoon] renders muted and non-interactive instead of looking
+  /// clickable and doing nothing, which is what the previous plain `Text`
+  /// links did for every single item here.
+  Widget _buildLinksSection(
+    BuildContext context,
+    String title,
+    Map<String, String> links, {
+    List<String> comingSoon = const [],
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -187,18 +161,22 @@ class GlobalFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...links.map((link) => Padding(
+        ...links.entries.map((e) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
+              child: InkWell(
+                onTap: () => context.go(e.value),
+                mouseCursor: SystemMouseCursors.click,
                 child: Text(
-                  link,
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 14,
-                    height: 1.6,
-                  ),
+                  e.key,
+                  style: const TextStyle(color: Colors.white54, fontSize: 14, height: 1.6),
                 ),
+              ),
+            )),
+        ...comingSoon.map((label) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                label,
+                style: const TextStyle(color: Colors.white24, fontSize: 14, height: 1.6),
               ),
             )),
       ],
@@ -210,11 +188,8 @@ class GlobalFooter extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          '© ${DateTime.now().year} Philoxenic. All rights reserved.',
-          style: const TextStyle(
-            color: Colors.white38,
-            fontSize: 13,
-          ),
+          '\u00a9 ${DateTime.now().year} Philoxenic. All rights reserved.',
+          style: const TextStyle(color: Colors.white38, fontSize: 13),
         ),
       ],
     );
