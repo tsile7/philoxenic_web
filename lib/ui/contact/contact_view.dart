@@ -96,7 +96,9 @@ class _ContactForm extends StatelessWidget {
         const SizedBox(height: 24),
         const _CustomTextField(labelText: 'Message *', hintText: 'Tell us about your project...', maxLines: 4),
         const SizedBox(height: 32),
-        SizedBox(width: double.infinity, child: PxButton(text: 'Request Demo', onPressed: () {})),
+        SizedBox(width: double.infinity, child: PxButton(text: 'Request Demo', onPressed: () {
+          //Do something after pressing button
+        })),
         const SizedBox(height: 16),
         Text('By submitting this form, you agree to our Privacy Policy.', style: TextStyle(fontSize: 12, color: PxColors.faintText)),
       ],
