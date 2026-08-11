@@ -1,7 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-//import '../routing/route_utils.dart';
+import 'package:philoxenic_web/core/design_system/colors.dart';
+import 'ui_kit.dart';
 
 class GlobalNavBar extends StatefulWidget implements PreferredSizeWidget {
   const GlobalNavBar({super.key});
@@ -14,13 +15,6 @@ class GlobalNavBar extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class _GlobalNavBarState extends State<GlobalNavBar> {
-
-  @override
-  void initState() {
-    super.initState();
-    // Add scroll listener if needed
-  }
-
   bool _isMobile(BuildContext context) =>
       MediaQuery.of(context).size.width < 900;
 
@@ -28,53 +22,44 @@ class _GlobalNavBarState extends State<GlobalNavBar> {
   Widget build(BuildContext context) {
     final mobile = _isMobile(context);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      child: ClipRRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: AppBar(
-            automaticallyImplyLeading: false,
-            elevation: 0,
-            backgroundColor: Colors.black.withOpacity(0.7),
-            toolbarHeight: 80,
-            leading: mobile
-                ? Builder(
-                    builder: (context) => IconButton(
-                      icon: const Icon(Icons.menu, color: Colors.white),
-                      onPressed: () => Scaffold.of(context).openDrawer(),
-                    ),
-                  )
-                : null,
-            title: Padding(
-              padding: mobile 
-                  ? EdgeInsets.zero 
-                  : const EdgeInsets.only(left: 24),
-              child: GestureDetector(
-                onTap: () => context.go('/'),
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: Image.asset(
-                    'assets/images/philoxenic_logo_transparent.png',
-                    height: 48,
-                    fit: BoxFit.contain,
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: AppBar(
+          automaticallyImplyLeading: false,
+          elevation: 0,
+          backgroundColor: AppColors.void_.withOpacity(0.7),
+          toolbarHeight: 80,
+          leading: mobile
+              ? Builder(
+                  builder: (context) => IconButton(
+                    icon: const Icon(Icons.menu, color: Colors.white),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
                   ),
-                ),
+                )
+              : null,
+          title: Padding(
+            padding: mobile ? EdgeInsets.zero : const EdgeInsets.only(left: 24),
+            child: GestureDetector(
+              onTap: () => context.go('/'),
+              child: const MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: PxBrandMark(),
               ),
             ),
-            actions: mobile
-                ? []
-                : [
-                    //const _NavItem('Platform', '/platform'),
-                    const _NavItem('About', '/about'),
-                    const _NavItem('Products', '/products'),
-                    const _NavItem('Security', '/security'),
-                    // const _NavItem('Pricing', '/pricing'),
-                    const SizedBox(width: 16),
-                    _ContactButton(),
-                    const SizedBox(width: 32),
-                  ],
           ),
+          actions: mobile
+              ? []
+              : [
+                  // const _NavItem('Platform', '/platform'), // re-enable once /platform is wired into router.dart
+                  const _NavItem('About', '/about'),
+                  const _NavItem('Products', '/products'),
+                  const _NavItem('Security', '/security'),
+                  // const _NavItem('Pricing', '/pricing'),
+                  const SizedBox(width: 16),
+                  const _ContactButton(),
+                  const SizedBox(width: 32),
+                ],
         ),
       ),
     );
@@ -146,9 +131,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: active || _hovering ? FontWeight.w600 : FontWeight.w500,
-                  color: active || _hovering 
-                      ? const Color(0xFF2ECC71) 
-                      : Colors.white70,
+                  color: active || _hovering ? AppColors.mint : Colors.white70,
                   letterSpacing: 0.3,
                 ),
                 child: Text(widget.label),
@@ -161,9 +144,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
                     height: 2,
                     width: 24 * _scaleAnimation.value,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-                      ),
+                      gradient: AppColors.brandGradient,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   );
@@ -178,6 +159,8 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
 }
 
 class _ContactButton extends StatefulWidget {
+  const _ContactButton();
+
   @override
   State<_ContactButton> createState() => _ContactButtonState();
 }
@@ -198,20 +181,14 @@ class _ContactButtonState extends State<_ContactButton> {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: BoxDecoration(
-            gradient: _isHovered
-                ? const LinearGradient(
-                    colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-                  )
-                : null,
+            gradient: _isHovered ? AppColors.brandGradient : null,
             border: Border.all(
-              color: _isHovered 
-                  ? Colors.transparent 
-                  : const Color(0xFF2ECC71),
+              color: _isHovered ? Colors.transparent : AppColors.mint,
               width: 2,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Text(
+          child: const Text(
             'Contact',
             style: TextStyle(
               fontSize: 15,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-//import '../routing/route_utils.dart';
+import 'package:philoxenic_web/core/design_system/colors.dart';
+import 'ui_kit.dart';
 
 class MobileNavDrawer extends StatelessWidget {
   const MobileNavDrawer({super.key});
@@ -8,26 +9,18 @@ class MobileNavDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFF0a0a0a),
+      backgroundColor: AppColors.surfaceAlt,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'assets/images/p.png',
-                    height: 40,
-                    fit: BoxFit.contain,
-                  ),
-                ],
-              ),
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: PxBrandMark(),
             ),
-            const Divider(height: 1, color: Colors.white12),
+            Divider(height: 1, color: AppColors.hairline),
             const SizedBox(height: 8),
-            // const _Item('Platform', '/platform'),
+            // const _Item('Platform', '/platform'), // re-enable once /platform is wired into router.dart
             const _Item('About', '/about'),
             const _Item('Products', '/products'),
             const _Item('Security', '/security'),
@@ -62,16 +55,14 @@ class _Item extends StatelessWidget {
           gradient: active
               ? LinearGradient(
                   colors: [
-                    const Color(0xFF2ECC71).withOpacity(0.1),
-                    const Color(0xFF00D4FF).withOpacity(0.1),
+                    AppColors.mint.withOpacity(0.1),
+                    AppColors.cyan.withOpacity(0.1),
                   ],
                 )
               : null,
           border: Border(
             left: BorderSide(
-              color: active 
-                  ? const Color(0xFF2ECC71) 
-                  : Colors.transparent,
+              color: active ? AppColors.mint : Colors.transparent,
               width: 3,
             ),
           ),
@@ -83,18 +74,16 @@ class _Item extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                color: active 
-                    ? const Color(0xFF2ECC71) 
-                    : Colors.white70,
+                color: active ? AppColors.mint : Colors.white70,
                 letterSpacing: 0.3,
               ),
             ),
             if (active) ...[
               const Spacer(),
-              Icon(
+              const Icon(
                 Icons.arrow_forward_ios,
                 size: 14,
-                color: const Color(0xFF2ECC71),
+                color: AppColors.mint,
               ),
             ],
           ],

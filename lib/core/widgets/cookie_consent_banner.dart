@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:philoxenic_web/core/design_system/colors.dart';
+import 'package:philoxenic_web/core/design_system/motion.dart';
+import 'package:philoxenic_web/core/design_system/radius.dart';
 import '../../config/privacy/cookie_consent_service.dart';
 import '../../config/analytics/analytics_service.dart';
 
@@ -9,7 +12,7 @@ class CookieConsentBanner extends StatefulWidget {
   State<CookieConsentBanner> createState() => _CookieConsentBannerState();
 }
 
-class _CookieConsentBannerState extends State<CookieConsentBanner> 
+class _CookieConsentBannerState extends State<CookieConsentBanner>
     with SingleTickerProviderStateMixin {
   bool _visible = false;
   late AnimationController _controller;
@@ -19,12 +22,12 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
   void initState() {
     super.initState();
     _visible = CookieConsentService.getConsent() == null;
-    
+
     _controller = AnimationController(
       duration: const Duration(milliseconds: 400),
       vsync: this,
     );
-    
+
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 1),
       end: Offset.zero,
@@ -72,15 +75,20 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
-    return SlideTransition(
-      position: _slideAnimation,
-      child: Positioned(
-        // Position at absolute bottom
-        bottom: 0,
-        left: 0,
-        right: 0,
+    // NOTE: `Positioned` must be the widget Stack sees directly (skipping
+    // through non-RenderObjectWidgets is fine, but `SlideTransition` builds
+    // a `FractionalTranslation`, which *is* a RenderObjectWidget). With the
+    // old ordering (`SlideTransition` wrapping `Positioned`), the bottom/
+    // left/right pinning was silently ignored because it landed on the
+    // translation's render object instead of the Stack's. Positioned now
+    // wraps the transition instead, so the pinning actually applies.
+    return Positioned(
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: SlideTransition(
+        position: _slideAnimation,
         child: Container(
-          // Add subtle top shadow
           decoration: BoxDecoration(
             boxShadow: [
               BoxShadow(
@@ -91,7 +99,6 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
             ],
           ),
           child: SafeArea(
-            // Only apply SafeArea to bottom
             top: false,
             left: false,
             right: false,
@@ -107,8 +114,8 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                     maxWidth: isMobile ? double.infinity : 580,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0a0a0a),
-                    borderRadius: BorderRadius.circular(100),
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     border: Border.all(
                       color: Colors.white.withOpacity(0.1),
                       width: 1,
@@ -129,26 +136,23 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Cookie Icon
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2ECC71).withOpacity(0.15),
+                            color: AppColors.mint.withOpacity(0.15),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.cookie_outlined,
-                            color: Color(0xFF2ECC71),
+                            color: AppColors.mint,
                             size: 16,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        
-                        // Text
                         Flexible(
                           child: Text(
-                            isMobile 
-                                ? 'We use cookies' 
+                            isMobile
+                                ? 'We use cookies'
                                 : 'We use cookies to improve experience',
                             style: const TextStyle(
                               color: Colors.white70,
@@ -158,15 +162,13 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        
-                        // Buttons
-                        _buildPillButton(
+                        _PillButton(
                           label: 'Decline',
                           onPressed: _handleReject,
                           isPrimary: false,
                         ),
                         const SizedBox(width: 8),
-                        _buildPillButton(
+                        _PillButton(
                           label: 'Accept',
                           onPressed: _handleAccept,
                           isPrimary: true,
@@ -180,18 +182,6 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildPillButton({
-    required String label,
-    required VoidCallback onPressed,
-    required bool isPrimary,
-  }) {
-    return _PillButton(
-      label: label,
-      onPressed: onPressed,
-      isPrimary: isPrimary,
     );
   }
 }
@@ -223,20 +213,20 @@ class _PillButtonState extends State<_PillButton> {
       child: GestureDetector(
         onTap: widget.onPressed,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: AppMotion.fast,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             gradient: widget.isPrimary
                 ? LinearGradient(
                     colors: [
-                      _isHovered ? const Color(0xFF34D77E) : const Color(0xFF2ECC71),
-                      _isHovered ? const Color(0xFF0DE4FF) : const Color(0xFF00D4FF),
+                      _isHovered ? const Color(0xFF34D77E) : AppColors.mint,
+                      _isHovered ? const Color(0xFF0DE4FF) : AppColors.cyan,
                     ],
                   )
                 : null,
             color: !widget.isPrimary
-                ? (_isHovered 
-                    ? Colors.white.withOpacity(0.15) 
+                ? (_isHovered
+                    ? Colors.white.withOpacity(0.15)
                     : Colors.white.withOpacity(0.08))
                 : null,
             borderRadius: BorderRadius.circular(20),
