@@ -7,7 +7,7 @@
 /// `PxColors`, `PxSpace`, `PxRadius`, and `PxMotion` keep working unchanged,
 /// while `colors.dart` / `spacing.dart` / `radius.dart` / `motion.dart`
 /// remain the single place to actually edit values.
-library design_tokens;
+library;
 
 import 'colors.dart';
 import 'spacing.dart';

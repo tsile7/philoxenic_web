@@ -1,8 +1,16 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:http/http.dart' as http;
 import 'package:philoxenic_web/core/design_system/design_tokens.dart';
 import 'package:philoxenic_web/core/widgets/global_footer.dart';
 import 'package:philoxenic_web/core/widgets/ui_kit.dart';
+
+/// Formspree endpoint. We need to sign up at https://formspree.io, create a form for
+/// info@philoxenic.com, and drop the resulting form ID in below.
+/// (Formspree emails you a confirmation link the first time — click it to
+/// activate delivery.)
+const String _kFormspreeEndpoint = 'https://formspree.io/f/moeqjngk';
 
 class ContactView extends StatelessWidget {
   const ContactView({super.key});
@@ -72,46 +80,198 @@ class _FormCard extends StatelessWidget {
   }
 }
 
-class _ContactForm extends StatelessWidget {
+enum _SubmitState { idle, submitting, success, error }
+
+class _ContactForm extends StatefulWidget {
   const _ContactForm();
 
   @override
+  State<_ContactForm> createState() => _ContactFormState();
+}
+
+class _ContactFormState extends State<_ContactForm> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _companyController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _messageController = TextEditingController();
+
+  String? _interest;
+  _SubmitState _state = _SubmitState.idle;
+  String? _errorMessage;
+
+  static const _interestOptions = [
+    ('sparche', 'Sparche'),
+    ('sax', 'SAX'),
+    ('custom', 'Custom Software Project'),
+    ('other', 'Something Else'),
+  ];
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _companyController.dispose();
+    _phoneController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _state = _SubmitState.submitting;
+      _errorMessage = null;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse(_kFormspreeEndpoint),
+        headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'name': _nameController.text.trim(),
+          'email': _emailController.text.trim(),
+          'company': _companyController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'interest': _interest ?? 'unspecified',
+          'message': _messageController.text.trim(),
+          '_subject': 'New Philoxenic contact form submission',
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        setState(() => _state = _SubmitState.success);
+        _formKey.currentState!.reset();
+        _nameController.clear();
+        _emailController.clear();
+        _companyController.clear();
+        _phoneController.clear();
+        _messageController.clear();
+        setState(() => _interest = null);
+      } else {
+        setState(() {
+          _state = _SubmitState.error;
+          _errorMessage = 'Something went wrong (${response.statusCode}). Please try again or email us directly.';
+        });
+      }
+    } catch (_) {
+      setState(() {
+        _state = _SubmitState.error;
+        _errorMessage = 'Could not reach the server. Please check your connection and try again.';
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Get in touch', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
-        const SizedBox(height: 8),
-        Text('Fill out the form below and we\'ll get back to you within 24 hours.', style: TextStyle(color: PxColors.mutedText, fontSize: 14)),
-        const SizedBox(height: 40),
-        const _CustomTextField(labelText: 'Full Name *', hintText: 'Name & Surname'),
-        const SizedBox(height: 24),
-        const _CustomTextField(labelText: 'Work Email *', hintText: 'name@company.com'),
-        const SizedBox(height: 24),
-        const _CustomTextField(labelText: 'Company Name *', hintText: 'Your Company'),
-        const SizedBox(height: 24),
-        const _CustomTextField(labelText: 'Phone Number', hintText: '+27 XX XXX XXXX'),
-        const SizedBox(height: 24),
-        const _CustomDropdown(),
-        const SizedBox(height: 24),
-        const _CustomTextField(labelText: 'Message *', hintText: 'Tell us about your project...', maxLines: 4),
-        const SizedBox(height: 32),
-        SizedBox(width: double.infinity, child: PxButton(text: 'Request Demo', onPressed: () {
-          //Do something after pressing button
-        })),
-        const SizedBox(height: 16),
-        Text('By submitting this form, you agree to our Privacy Policy.', style: TextStyle(fontSize: 12, color: PxColors.faintText)),
-      ],
+    final isSubmitting = _state == _SubmitState.submitting;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Get in touch', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 8),
+          Text('Fill out the form below and we\'ll get back to you within 24 hours.', style: TextStyle(color: PxColors.mutedText, fontSize: 14)),
+          const SizedBox(height: 40),
+          _CustomTextField(
+            controller: _nameController,
+            labelText: 'Full Name *',
+            hintText: 'Name & Surname',
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _emailController,
+            labelText: 'Work Email *',
+            hintText: 'name@company.com',
+            keyboardType: TextInputType.emailAddress,
+            validator: (v) {
+              final value = v?.trim() ?? '';
+              if (value.isEmpty) return 'Please enter your email';
+              final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+              if (!emailPattern.hasMatch(value)) return 'Please enter a valid email';
+              return null;
+            },
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _companyController,
+            labelText: 'Company Name *',
+            hintText: 'Your Company',
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your company name' : null,
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _phoneController,
+            labelText: 'Phone Number',
+            hintText: '+27 XX XXX XXXX',
+            keyboardType: TextInputType.phone,
+          ),
+          const SizedBox(height: 24),
+          _CustomDropdown(
+            value: _interest,
+            options: _interestOptions,
+            onChanged: (value) => setState(() => _interest = value),
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _messageController,
+            labelText: 'Message *',
+            hintText: 'Tell us about your project...',
+            maxLines: 4,
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please tell us a bit about your project' : null,
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            width: double.infinity,
+            child: PxButton(
+              text: isSubmitting ? 'Sending...' : 'Request Demo',
+              onPressed: isSubmitting ? () {} : _submit,
+            ),
+          ),
+          if (_state == _SubmitState.success) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Thanks! Your message has been sent — we\'ll be in touch within 24 hours.',
+              style: const TextStyle(fontSize: 13, color: PxColors.mint),
+            ),
+          ],
+          if (_state == _SubmitState.error && _errorMessage != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              _errorMessage!,
+              style: const TextStyle(fontSize: 13, color: Colors.redAccent),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text('By submitting this form, you agree to our Privacy Policy.', style: TextStyle(fontSize: 12, color: PxColors.faintText)),
+        ],
+      ),
     );
   }
 }
 
 class _CustomTextField extends StatefulWidget {
+  final TextEditingController controller;
   final String labelText;
   final String hintText;
   final int maxLines;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
 
-  const _CustomTextField({required this.labelText, required this.hintText, this.maxLines = 1});
+  const _CustomTextField({
+    required this.controller,
+    required this.labelText,
+    required this.hintText,
+    this.maxLines = 1,
+    this.keyboardType,
+    this.validator,
+  });
 
   @override
   State<_CustomTextField> createState() => _CustomTextFieldState();
@@ -124,19 +284,26 @@ class _CustomTextFieldState extends State<_CustomTextField> {
   Widget build(BuildContext context) {
     return Focus(
       onFocusChange: (f) => setState(() => _focused = f),
-      child: TextField(
+      child: TextFormField(
+        controller: widget.controller,
         maxLines: widget.maxLines,
+        keyboardType: widget.keyboardType,
+        validator: widget.validator,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           labelText: widget.labelText,
           hintText: widget.hintText,
           labelStyle: TextStyle(color: _focused ? PxColors.mint : PxColors.mutedText),
           hintStyle: TextStyle(color: PxColors.faintText),
+          errorStyle: const TextStyle(color: Colors.redAccent, fontSize: 12),
           filled: true,
           fillColor: PxColors.glass(0.03),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: BorderSide(color: PxColors.hairline)),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: BorderSide(color: PxColors.hairline)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: const BorderSide(color: PxColors.mint, width: 1.4)),
+          errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: const BorderSide(color: Colors.redAccent)),
+          focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: const BorderSide(color: Colors.redAccent, width: 1.4)),
         ),
       ),
     );
@@ -144,11 +311,16 @@ class _CustomTextFieldState extends State<_CustomTextField> {
 }
 
 class _CustomDropdown extends StatelessWidget {
-  const _CustomDropdown();
+  final String? value;
+  final List<(String, String)> options;
+  final ValueChanged<String?> onChanged;
+
+  const _CustomDropdown({required this.value, required this.options, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
+      value: value,
       dropdownColor: PxColors.surfaceAlt,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
@@ -158,13 +330,10 @@ class _CustomDropdown extends StatelessWidget {
         fillColor: PxColors.glass(0.03),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(PxRadius.sm), borderSide: BorderSide(color: PxColors.hairline)),
       ),
-      items: const [
-        DropdownMenuItem(value: 'sparche', child: Text('Sparche')),
-        DropdownMenuItem(value: 'sax', child: Text('SAX')),
-        DropdownMenuItem(value: 'custom', child: Text('Custom Software Project')),
-        DropdownMenuItem(value: 'other', child: Text('Something Else')),
-      ],
-      onChanged: (_) {},
+      items: options
+          .map((o) => DropdownMenuItem(value: o.$1, child: Text(o.$2)))
+          .toList(),
+      onChanged: onChanged,
     );
   }
 }
@@ -217,8 +386,8 @@ class _ContactInfoSection extends StatelessWidget {
   const _ContactInfoSection();
 
   static const _cards = [
-    (Icons.email_outlined, 'Email Us', 'info@philoxenic.co.za', 'We typically respond within 24 hours'),
-    (Icons.phone_outlined, 'Call Us', '+27 76 056 6738', 'Mon-Fri from 9am to 4pm SAST'),
+    (Icons.email_outlined, 'Email Us', 'info@philoxenic.com', 'We typically respond within 24 hours'),
+    (Icons.phone_outlined, 'Call Us', '+27 66 357 6841', 'Mon-Fri from 9am to 4pm SAST'),
     (Icons.location_on_outlined, 'Based In', 'Pretoria, South Africa', 'Remote-first company'),
   ];
 

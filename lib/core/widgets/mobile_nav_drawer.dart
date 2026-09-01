@@ -20,7 +20,6 @@ class MobileNavDrawer extends StatelessWidget {
             ),
             Divider(height: 1, color: AppColors.hairline),
             const SizedBox(height: 8),
-            // const _Item('Platform', '/platform'), // re-enable once /platform is wired into router.dart
             const _Item('About', '/about'),
             const _Item('Products', '/products'),
             const _Item('Security', '/security'),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:philoxenic_web/core/design_system/design_tokens.dart';
 import 'package:philoxenic_web/core/widgets/ui_kit.dart';
 import 'package:philoxenic_web/core/widgets/global_footer.dart';
@@ -25,6 +26,7 @@ class ProductInfo {
   final String? logoAsset;
   final IconData fallbackIcon;
   final List<String> screenshots;
+  final String? url;
 
   const ProductInfo({
     required this.name,
@@ -36,6 +38,7 @@ class ProductInfo {
     this.logoAsset,
     required this.fallbackIcon,
     this.screenshots = const [],
+    this.url,
   });
 }
 
@@ -44,7 +47,7 @@ const _products = [
     name: 'Sparche',
     tagline: 'Shop smarter. Spend on purpose.',
     description:
-        'A shopping and budgeting companion that turns everyday spending into a clear, visual plan — built as a native cross-platform Flutter app with a custom animated experience from onboarding to checkout.',
+        'A shopping and budgeting companion that turns everyday spending into a clear, visual plan — built as a native cross-platform Flutter app with a custom animated experience from onboarding to checkout. Get it on Goole Play or App Store.',
     status: 'Available for download',
     accent: PxColors.violet,
     features: [
@@ -60,9 +63,9 @@ const _products = [
     name: 'Matoho',
     tagline: 'Community-driven yellow pages.',
     description:
-        'Bridging the gap between unemployent and self-employment. Connecting people to individuals or companies',
+        'Bridging the gap between unemployent and self-employment. Connecting people to individuals or companies.',
     status: 'In active development',
-    accent: PxColors.amber,
+    accent: Color.fromARGB(255, 59, 216, 90),
     features: [
       'Local-first SQLite storage',
       'Profile Screaning',
@@ -77,7 +80,7 @@ const _products = [
     description:
         'The newest addition to the Philoxenic product suite — details are still being finalised, but it follows the same principles as everything else we ship: clean architecture, a considered interface, and software that respects the people using it.',
     status: 'Mobile app coming soon',
-    accent: PxColors.cyan,
+    accent: Color.fromARGB(255, 255, 255, 255),
     features: [
       'Cross-platform build',
       'Clean architecture',
@@ -85,6 +88,54 @@ const _products = [
     ],
     logoAsset: 'assets/images/sax.png',
     fallbackIcon: Icons.bolt_outlined,
+  ),
+  ProductInfo(
+    name: 'Wylder Production',
+    tagline: 'Cinematic stories for brands, music, and creators.',
+    description:
+        'A full-service video and content production studio based in South Africa. We built their web presence to match the same standard of craft they bring to every shoot — clean, fast, and content-first.',
+    status: 'Live website',
+    accent: Color.fromARGB(255, 255, 140, 66),
+    features: [
+      'Video production',
+      'Photography',
+      'Live streaming',
+      'Event coverage',
+    ],
+    fallbackIcon: Icons.videocam_outlined,
+    url: 'https://wylderproduction.co.za/',
+  ),
+  ProductInfo(
+    name: 'Allos Connect',
+    tagline: 'Multimedia stories, strategically told.',
+    description:
+        'A Pretoria-based multimedia creative firm offering photography, videography, and live-streaming solutions for growth-focused brands. Their site was built to showcase that portfolio with a fast, modern front end.',
+    status: 'Live website',
+    accent: Color.fromARGB(255, 66, 189, 255),
+    features: [
+      'Video & photo production',
+      'Live streaming',
+      'Brand storytelling',
+      'Digital marketing',
+    ],
+    fallbackIcon: Icons.camera_alt_outlined,
+    url: 'https://allosconnect.co.za/',
+  ),
+  ProductInfo(
+    name: 'Sparche.app',
+    tagline: 'One wallet for every loyalty card you carry.',
+    description:
+        'The marketing site for Sparche — introducing the app that unifies, simplifies, and transforms how people interact with daily loyalty frameworks, consolidating physical cards into a single, high-performance mobile wallet.',
+    status: 'Live website',
+    accent: PxColors.violet,
+    features: [
+      'Digital loyalty wallet',
+      'Card consolidation',
+      'Retail-ready',
+      'Marketing site',
+    ],
+    fallbackIcon: Icons.language_outlined,
+    url: 'https://sparche.app/',
   ),
 ];
 
@@ -285,6 +336,17 @@ class _ProductInfoBlock extends StatelessWidget {
           runSpacing: 10,
           children: product.features.map((f) => PxChip(f, color: product.accent)).toList(),
         ),
+        if (product.url != null) ...[
+          const SizedBox(height: 24),
+          PxButton(
+            text: 'Visit Website',
+            icon: Icons.open_in_new_rounded,
+            onPressed: () => launchUrl(
+              Uri.parse(product.url!),
+              mode: LaunchMode.externalApplication,
+            ),
+          ),
+        ],
       ],
     );
   }
