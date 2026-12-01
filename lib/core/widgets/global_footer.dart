@@ -1,5 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../design_system/colors.dart';
+
+const _supportEmail = 'info@philoxenic.co.za';
+
+const _footerRoutes = {
+  'About': '/about',
+  'Products': '/products',
+  'Security': '/security',
+  'Contact': '/contact',
+  'Documentation': '/products',
+};
+
+void _openLink(BuildContext context, String label) {
+  if (label == 'Support') {
+    launchUrl(Uri.parse('mailto:$_supportEmail'));
+    return;
+  }
+  final route = _footerRoutes[label];
+  if (route != null) context.go(route);
+}
 
 class GlobalFooter extends StatelessWidget {
   const GlobalFooter({super.key});
@@ -25,7 +46,10 @@ class GlobalFooter extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (isMobile) _buildMobileFooter() else _buildDesktopFooter(),
+                if (isMobile)
+                  _buildMobileFooter(context)
+                else
+                  _buildDesktopFooter(context),
                 const SizedBox(height: 48),
                 const Divider(),
                 const SizedBox(height: 24),
@@ -38,24 +62,21 @@ class GlobalFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopFooter() {
+  Widget _buildDesktopFooter(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          flex: 2,
-          child: _buildBrandSection(),
-        ),
+        Expanded(flex: 2, child: _buildBrandSection(context)),
         const SizedBox(width: 80),
         Expanded(
-          child: _buildLinksSection('Pages', [
+          child: _buildLinksSection(context, 'Pages', [
             'About',
             'Products',
             'Security',
           ]),
         ),
         Expanded(
-          child: _buildLinksSection('Resources', [
+          child: _buildLinksSection(context, 'Resources', [
             'Contact',
             'Support',
             'Documentation',
@@ -65,19 +86,15 @@ class GlobalFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileFooter() {
+  Widget _buildMobileFooter(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildBrandSection(),
+        _buildBrandSection(context),
         const SizedBox(height: 32),
-        _buildLinksSection('Pages', [
-          'About',
-          'Products',
-          'Security',
-        ]),
+        _buildLinksSection(context, 'Pages', ['About', 'Products', 'Security']),
         const SizedBox(height: 24),
-        _buildLinksSection('Resources', [
+        _buildLinksSection(context, 'Resources', [
           'Contact',
           'Support',
           'Documentation',
@@ -86,15 +103,11 @@ class GlobalFooter extends StatelessWidget {
     );
   }
 
-  Widget _buildBrandSection() {
+  Widget _buildBrandSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Image.asset(
-          'assets/images/p.png',
-          height: 48,
-          fit: BoxFit.contain,
-        ),
+        Image.asset('assets/images/p.png', height: 48, fit: BoxFit.contain),
         const SizedBox(height: 16),
         const Text(
           'Making Life Easier For The Next Person',
@@ -108,43 +121,52 @@ class GlobalFooter extends StatelessWidget {
         const SizedBox(height: 8),
         const Text(
           'Creating powerful, user-friendly software solutions for businesses and individuals.',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            height: 1.6,
-          ),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.6),
         ),
         const SizedBox(height: 24),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildSocialIcon(Icons.language),
+            _buildSocialIcon(Icons.language, () => context.go('/')),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.email_outlined),
+            _buildSocialIcon(
+              Icons.email_outlined,
+              () => launchUrl(Uri.parse('mailto:$_supportEmail')),
+            ),
             const SizedBox(width: 12),
-            _buildSocialIcon(Icons.phone_outlined),
+            _buildSocialIcon(
+              Icons.phone_outlined,
+              () => context.go('/contact'),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildSocialIcon(IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Icon(
-        icon,
-        color: AppColors.textSecondary,
-        size: 20,
+  Widget _buildSocialIcon(IconData icon, VoidCallback onTap) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: AppColors.textSecondary, size: 20),
+        ),
       ),
     );
   }
 
-  Widget _buildLinksSection(String title, List<String> links) {
+  Widget _buildLinksSection(
+    BuildContext context,
+    String title,
+    List<String> links,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,10 +180,13 @@ class GlobalFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...links.map((link) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
+        ...links.map(
+          (link) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => _openLink(context, link),
                 child: Text(
                   link,
                   style: const TextStyle(
@@ -171,7 +196,9 @@ class GlobalFooter extends StatelessWidget {
                   ),
                 ),
               ),
-            )),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -182,10 +209,7 @@ class GlobalFooter extends StatelessWidget {
       children: [
         Text(
           '© ${DateTime.now().year} Philoxenic. All rights reserved.',
-          style: const TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 13,
-          ),
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
         ),
       ],
     );
