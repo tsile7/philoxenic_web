@@ -95,17 +95,12 @@ class PricingView extends StatelessWidget {
             children: [
               Text(
                 'Pricing',
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.displayMedium,
               ),
               const SizedBox(height: 24),
               Text(
                 'Coming Soon',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.white70,
-                ),
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
             ],
           ),

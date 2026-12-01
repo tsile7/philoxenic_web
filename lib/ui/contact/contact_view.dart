@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:philoxenic_web/core/design_system/colors.dart';
+import 'package:philoxenic_web/core/design_system/spacing.dart';
+import 'package:philoxenic_web/core/widgets/ui_kit.dart';
 import 'package:philoxenic_web/core/widgets/global_footer.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:philoxenic_web/ui/contact/contact_viewmodel.dart';
 
 class ContactView extends StatelessWidget {
   const ContactView({super.key});
@@ -23,63 +27,12 @@ class ContactView extends StatelessWidget {
 class _HeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: MediaQuery.of(context).size.height * 0.6,
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment.topRight,
-          radius: 1.5,
-          colors: [Color(0xFF1a1a2e), Colors.black],
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Color(0xFF2ECC71).withOpacity(0.3)),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'CONTACT US',
-                    style: TextStyle(
-                      color: Color(0xFF2ECC71),
-                      fontSize: 12,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ).animate().fadeIn(duration: 600.ms).scale(),
-                const SizedBox(height: 32),
-                Text(
-                  'Talk to Philoxenic',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.3, end: 0),
-                const SizedBox(height: 24),
-                Text(
-                  'Let us help you scale with enterprise-grade SaaS, web and mobile solutions. Our team is ready to discuss your project.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.grey.shade400,
-                        height: 1.6,
-                      ),
-                ).animate().fadeIn(duration: 600.ms, delay: 200.ms),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return const PageHero(
+      label: 'CONTACT US',
+      title: 'Talk to Philoxenic',
+      paragraphs: [
+        'Let us help you scale with enterprise-grade SaaS, web and mobile solutions. Our team is ready to discuss your project.',
+      ],
     );
   }
 }
@@ -87,35 +40,28 @@ class _HeroSection extends StatelessWidget {
 class _ContactFormSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 120, horizontal: 24),
-      color: Color(0xFF0a0a0a),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 900) {
-                return Column(
-                  children: [
-                    _FormCard(),
-                    const SizedBox(height: 48),
-                    _BenefitsCard(),
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 3, child: _FormCard()),
-                  const SizedBox(width: 48),
-                  Expanded(flex: 2, child: _BenefitsCard()),
-                ],
-              );
-            },
-          ),
-        ),
+    return PageSection(
+      tinted: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 900) {
+            return Column(
+              children: [
+                _FormCard(),
+                const SizedBox(height: 48),
+                _BenefitsCard(),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: _FormCard()),
+              const SizedBox(width: 48),
+              Expanded(flex: 2, child: _BenefitsCard()),
+            ],
+          );
+        },
       ),
     );
   }
@@ -125,271 +71,214 @@ class _FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(48),
+      padding: EdgeInsets.all(
+        isCompact(context) ? AppSpacing.md : AppSpacing.lg,
+      ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2ECC71).withOpacity(0.05),
-            Colors.transparent,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade800),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.07),
+            blurRadius: 40,
+            offset: const Offset(0, 16),
+          ),
+        ],
       ),
       child: const _ContactForm(),
     ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.2, end: 0);
   }
 }
 
-class _ContactForm extends StatelessWidget {
+class _ContactForm extends StatefulWidget {
   const _ContactForm();
 
   @override
+  State<_ContactForm> createState() => _ContactFormState();
+}
+
+class _ContactFormState extends State<_ContactForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _company = TextEditingController();
+  final _phone = TextEditingController();
+  final _message = TextEditingController();
+  String? _interest;
+  String? _status;
+  bool _submitted = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _company.dispose();
+    _phone.dispose();
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) {
+      setState(() {
+        _submitted = true;
+        _status = null;
+      });
+      return;
+    }
+
+    final opened = await openDemoRequest(
+      buildDemoRequestUri(
+        name: _name.text,
+        email: _email.text,
+        company: _company.text,
+        phone: _phone.text,
+        interest: contactInterests[_interest]!,
+        message: _message.text,
+      ),
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _status = opened
+          ? 'Press send in your email app to finish your request. If it did not open, email us at $contactEmail.'
+          : 'We could not open your email app. Please email us at $contactEmail.';
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Get in touch',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Fill out the form below and we\'ll get back to you within 24 hours.',
-          style: TextStyle(
-            color: Colors.grey.shade400,
-            fontSize: 14,
+    final theme = Theme.of(context).textTheme;
+
+    return Form(
+      key: _formKey,
+      // Clears each error as soon as the visitor corrects the field.
+      autovalidateMode: _submitted
+          ? AutovalidateMode.onUserInteraction
+          : AutovalidateMode.disabled,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Get in touch', style: theme.headlineMedium),
+          const SizedBox(height: 8),
+          Text(
+            'Fill out the form below and we\'ll get back to you within 24 hours.',
+            style:
+                theme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
-        ),
-        const SizedBox(height: 40),
-        _CustomTextField(
-          labelText: 'Full Name *',
-          hintText: 'Name & Surname',
-        ),
-        const SizedBox(height: 24),
-        _CustomTextField(
-          labelText: 'Work Email *',
-          hintText: 'john@company.com',
-        ),
-        const SizedBox(height: 24),
-        _CustomTextField(
-          labelText: 'Company Name *',
-          hintText: 'Your Company',
-        ),
-        const SizedBox(height: 24),
-        _CustomTextField(
-          labelText: 'Phone Number',
-          hintText: '+27 XX XXX XXXX',
-        ),
-        const SizedBox(height: 24),
-        _CustomDropdown(),
-        const SizedBox(height: 24),
-        _CustomTextField(
-          labelText: 'Message *',
-          hintText: 'Tell us about your project...',
-          maxLines: 4,
-        ),
-        const SizedBox(height: 32),
-        SizedBox(
-          width: double.infinity,
-          child: _GradientButton(
-            text: 'Request Demo',
-            onPressed: () {},
+          const SizedBox(height: 40),
+          _CustomTextField(
+            controller: _name,
+            labelText: 'Full Name *',
+            hintText: 'Name & Surname',
+            validator: validateRequired,
           ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'By submitting this form, you agree to our Privacy Policy.',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey.shade600,
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _email,
+            labelText: 'Work Email *',
+            hintText: 'john@company.com',
+            keyboardType: TextInputType.emailAddress,
+            validator: validateEmail,
           ),
-        ),
-      ],
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _company,
+            labelText: 'Company Name *',
+            hintText: 'Your Company',
+            validator: validateRequired,
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _phone,
+            labelText: 'Phone Number',
+            hintText: '+27 XX XXX XXXX',
+            keyboardType: TextInputType.phone,
+          ),
+          const SizedBox(height: 24),
+          DropdownButtonFormField<String>(
+            initialValue: _interest,
+            isExpanded: true,
+            // Matches the text fields rather than the heading font.
+            style: theme.bodyLarge,
+            dropdownColor: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            decoration: const InputDecoration(labelText: 'I\'m interested in *'),
+            items: [
+              for (final entry in contactInterests.entries)
+                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            ],
+            validator: validateRequired,
+            onChanged: (value) => setState(() => _interest = value),
+          ),
+          const SizedBox(height: 24),
+          _CustomTextField(
+            controller: _message,
+            labelText: 'Message *',
+            hintText: 'Tell us about your project...',
+            maxLines: 4,
+            // Some mail apps cut off very long links.
+            maxLength: 1000,
+            validator: validateRequired,
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _submit,
+              child: const Text('Request Demo'),
+            ),
+          ),
+          if (_status != null) ...[
+            const SizedBox(height: 16),
+            Semantics(
+              liveRegion: true,
+              child: SelectableText(_status!, style: theme.bodyMedium),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Text(
+            'By submitting this form, you agree to our Privacy Policy.',
+            style: theme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _CustomTextField extends StatefulWidget {
+class _CustomTextField extends StatelessWidget {
+  final TextEditingController controller;
   final String labelText;
   final String hintText;
   final int maxLines;
+  final int? maxLength;
+  final TextInputType? keyboardType;
+  final FormFieldValidator<String>? validator;
 
   const _CustomTextField({
+    required this.controller,
     required this.labelText,
     required this.hintText,
     this.maxLines = 1,
+    this.maxLength,
+    this.keyboardType,
+    this.validator,
   });
 
   @override
-  State<_CustomTextField> createState() => _CustomTextFieldState();
-}
-
-class _CustomTextFieldState extends State<_CustomTextField> {
-  bool _isFocused = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Focus(
-      onFocusChange: (focused) => setState(() => _isFocused = focused),
-      child: TextField(
-        maxLines: widget.maxLines,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          labelText: widget.labelText,
-          hintText: widget.hintText,
-          labelStyle: TextStyle(
-            color: _isFocused ? Color(0xFF2ECC71) : Colors.grey.shade500,
-          ),
-          hintStyle: TextStyle(color: Colors.grey.shade700),
-          filled: true,
-          fillColor: Colors.grey.shade900.withOpacity(0.3),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey.shade800),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey.shade800),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Color(0xFF2ECC71), width: 2),
-          ),
-          contentPadding: const EdgeInsets.all(20),
-        ),
-      ),
-    );
-  }
-}
-
-class _CustomDropdown extends StatefulWidget {
-  const _CustomDropdown();
-
-  @override
-  State<_CustomDropdown> createState() => _CustomDropdownState();
-}
-
-class _CustomDropdownState extends State<_CustomDropdown> {
-  String? _selectedValue;
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      value: _selectedValue,
-      dropdownColor: Colors.grey.shade900,
-      style: const TextStyle(color: Colors.white),
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      maxLength: maxLength,
+      keyboardType: keyboardType,
+      validator: validator,
       decoration: InputDecoration(
-        labelText: 'I\'m interested in *',
-        labelStyle: TextStyle(color: Colors.grey.shade500),
-        filled: true,
-        fillColor: Colors.grey.shade900.withOpacity(0.3),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade800),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade800),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Color(0xFF2ECC71), width: 2),
-        ),
-        contentPadding: const EdgeInsets.all(20),
-      ),
-      items: const [
-        DropdownMenuItem(
-          value: 'custom',
-          child: Text('Custom Software Development'),
-        ),
-        DropdownMenuItem(
-          value: 'mobile',
-          child: Text('Web & Mobile Application Solutions'),
-        ),
-        DropdownMenuItem(
-          value: 'business',
-          child: Text('Business Systems & Automation'),
-        ),
-        DropdownMenuItem(
-          value: 'ux',
-          child: Text('UX/UI Design & Digital Experience'),
-        ),
-        DropdownMenuItem(
-          value: 'consulting',
-          child: Text('IT Consulting Services & Support'),
-        ),
-      ],
-      onChanged: (value) => setState(() => _selectedValue = value),
-    );
-  }
-}
-
-class _GradientButton extends StatefulWidget {
-  final String text;
-  final VoidCallback onPressed;
-
-  const _GradientButton({
-    required this.text,
-    required this.onPressed,
-  });
-
-  @override
-  State<_GradientButton> createState() => _GradientButtonState();
-}
-
-class _GradientButtonState extends State<_GradientButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        transform: Matrix4.identity()..scale(_isHovered ? 1.02 : 1.0),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-            ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: _isHovered
-                ? [
-                    BoxShadow(
-                      color: Color(0xFF2ECC71).withOpacity(0.5),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ]
-                : [],
-          ),
-          child: ElevatedButton(
-            onPressed: widget.onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              widget.text,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        labelText: labelText,
+        hintText: hintText,
+        alignLabelWithHint: maxLines > 1,
       ),
     );
   }
@@ -403,10 +292,7 @@ class _BenefitsCard extends StatelessWidget {
       children: [
         Text(
           'Why Work With Us?',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 32),
         _BenefitItem(
@@ -456,37 +342,23 @@ class _BenefitItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Color(0xFF2ECC71).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, size: 24, color: Color(0xFF2ECC71)),
-        ),
-        const SizedBox(width: 16),
+        IconBadge(icon, size: 22),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
+              Text(title, style: theme.titleMedium),
               const SizedBox(height: 4),
               Text(
                 description,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey.shade400,
-                ),
+                style:
+                    theme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -502,87 +374,45 @@ class _BenefitItem extends StatelessWidget {
 class _ContactInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 120, horizontal: 24),
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment.center,
-          radius: 1.5,
-          colors: [Color(0xFF0a0a0a), Colors.black],
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
+    return PageSection(
+      child: Column(
+        children: [
+          const SectionHeading(
+            label: 'OTHER WAYS TO REACH US',
+            title: 'Get in Touch',
+          ),
+          ResponsiveGrid(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Color(0xFF2ECC71).withOpacity(0.3)),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'OTHER WAYS TO REACH US',
-                  style: TextStyle(
-                    color: Color(0xFF2ECC71),
-                    fontSize: 12,
-                    letterSpacing: 2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              _ContactInfoCard(
+                icon: Icons.email_outlined,
+                title: 'Email Us',
+                content: 'info@philoxenic.co.za',
+                description: 'We typically respond within 24 hours',
+                delay: 0,
               ),
-              const SizedBox(height: 32),
-              Text(
-                'Get in Touch',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
+              _ContactInfoCard(
+                icon: Icons.phone_outlined,
+                title: 'Call Us',
+                content: '+27 76 056 6738',
+                description: 'Mon-Fri from 9am to 4pm SAST',
+                delay: 200,
               ),
-              const SizedBox(height: 64),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: MediaQuery.of(context).size.width > 900 ? 3 : 1,
-                crossAxisSpacing: 32,
-                mainAxisSpacing: 32,
-                childAspectRatio: 1.3,
-                children: [
-                  _ContactInfoCard(
-                    icon: Icons.email_outlined,
-                    title: 'Email Us',
-                    content: 'info@philoxenic.co.za',
-                    description: 'We typically respond within 24 hours',
-                    delay: 0,
-                  ),
-                  _ContactInfoCard(
-                    icon: Icons.phone_outlined,
-                    title: 'Call Us',
-                    content: '+27 76 056 6738',
-                    description: 'Mon-Fri from 9am to 4pm SAST',
-                    delay: 200,
-                  ),
-                  _ContactInfoCard(
-                    icon: Icons.location_on_outlined,
-                    title: 'Visit Us',
-                    content: 'Pretoria, South Africa',
-                    description: 'Remote-first company',
-                    delay: 400,
-                  ),
-                ],
+              _ContactInfoCard(
+                icon: Icons.location_on_outlined,
+                title: 'Visit Us',
+                content: 'Pretoria, South Africa',
+                description: 'Remote-first company',
+                delay: 400,
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _ContactInfoCard extends StatefulWidget {
+class _ContactInfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String content;
@@ -598,83 +428,37 @@ class _ContactInfoCard extends StatefulWidget {
   });
 
   @override
-  State<_ContactInfoCard> createState() => _ContactInfoCardState();
-}
-
-class _ContactInfoCardState extends State<_ContactInfoCard> {
-  bool _isHovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          gradient: _isHovered
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF2ECC71).withOpacity(0.1),
-                    Colors.transparent,
-                  ],
-                )
-              : null,
-          border: Border.all(
-            color: _isHovered
-                ? Color(0xFF2ECC71).withOpacity(0.5)
-                : Colors.grey.shade800,
+    final theme = Theme.of(context).textTheme;
+
+    return HoverCard(
+      child: Column(
+        children: [
+          IconBadge(icon),
+          const SizedBox(height: AppSpacing.md),
+          Text(title, textAlign: TextAlign.center, style: theme.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            content,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        transform: Matrix4.identity()..translate(0.0, _isHovered ? -8.0 : 0.0),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Color(0xFF2ECC71).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(widget.icon, size: 32, color: Color(0xFF2ECC71)),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              widget.title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.content,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                color: Color(0xFF2ECC71),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.description,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade500,
-              ),
-            ),
-          ],
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: theme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
       ),
     )
         .animate()
-        .fadeIn(duration: 600.ms, delay: Duration(milliseconds: widget.delay))
-        .slideY(begin: 0.3, end: 0);
+        .fadeIn(duration: 600.ms, delay: Duration(milliseconds: delay))
+        .slideY(begin: 0.2, end: 0);
   }
 }
+

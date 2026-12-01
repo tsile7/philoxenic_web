@@ -1,7 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-//import '../routing/route_utils.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../design_system/colors.dart';
 
 class GlobalNavBar extends StatefulWidget implements PreferredSizeWidget {
   const GlobalNavBar({super.key});
@@ -36,12 +37,17 @@ class _GlobalNavBarState extends State<GlobalNavBar> {
           child: AppBar(
             automaticallyImplyLeading: false,
             elevation: 0,
-            backgroundColor: Colors.black.withOpacity(0.7),
+            backgroundColor: AppColors.surface.withValues(alpha: 0.85),
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            centerTitle: mobile,
+            shape: const Border(bottom: BorderSide(color: AppColors.border)),
             toolbarHeight: 80,
             leading: mobile
                 ? Builder(
                     builder: (context) => IconButton(
-                      icon: const Icon(Icons.menu, color: Colors.white),
+                      icon: const Icon(Icons.menu, color: AppColors.textPrimary),
+                      tooltip: 'Open menu',
                       onPressed: () => Scaffold.of(context).openDrawer(),
                     ),
                   )
@@ -55,8 +61,9 @@ class _GlobalNavBarState extends State<GlobalNavBar> {
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: Image.asset(
-                    'assets/images/philoxenic_logo_transparent.png',
+                    'assets/images/p.png',
                     height: 48,
+                    semanticLabel: 'Philoxenic home',
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -143,13 +150,12 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
             children: [
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 200),
-                style: TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 15,
                   fontWeight: active || _hovering ? FontWeight.w600 : FontWeight.w500,
-                  color: active || _hovering 
-                      ? const Color(0xFF2ECC71) 
-                      : Colors.white70,
-                  letterSpacing: 0.3,
+                  color: active || _hovering
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
                 ),
                 child: Text(widget.label),
               ),
@@ -161,9 +167,7 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
                     height: 2,
                     width: 24 * _scaleAnimation.value,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-                      ),
+                      gradient: AppColors.brandGradient,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   );
@@ -177,50 +181,16 @@ class _NavItemState extends State<_NavItem> with SingleTickerProviderStateMixin 
   }
 }
 
-class _ContactButton extends StatefulWidget {
-  @override
-  State<_ContactButton> createState() => _ContactButtonState();
-}
-
-class _ContactButtonState extends State<_ContactButton> {
-  bool _isHovered = false;
-
+class _ContactButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: () => context.go('/contact'),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: _isHovered
-                ? const LinearGradient(
-                    colors: [Color(0xFF2ECC71), Color(0xFF00D4FF)],
-                  )
-                : null,
-            border: Border.all(
-              color: _isHovered 
-                  ? Colors.transparent 
-                  : const Color(0xFF2ECC71),
-              width: 2,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            'Contact',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-              letterSpacing: 0.3,
-            ),
-          ),
+    return Center(
+      child: FilledButton(
+        onPressed: () => context.go('/contact'),
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
         ),
+        child: const Text('Contact'),
       ),
     );
   }

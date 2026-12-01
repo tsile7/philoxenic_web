@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../design_system/colors.dart';
 
 class GlobalFooter extends StatelessWidget {
   const GlobalFooter({super.key});
@@ -9,15 +10,9 @@ class GlobalFooter extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            const Color(0xFF0a0a0a),
-            Colors.black,
-          ],
-        ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceAlt,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -32,7 +27,7 @@ class GlobalFooter extends StatelessWidget {
               children: [
                 if (isMobile) _buildMobileFooter() else _buildDesktopFooter(),
                 const SizedBox(height: 48),
-                const Divider(color: Colors.white12),
+                const Divider(),
                 const SizedBox(height: 24),
                 _buildCopyright(),
               ],
@@ -96,7 +91,7 @@ class GlobalFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Image.asset(
-          'assets/images/philoxenic_logo_transparent.png',
+          'assets/images/p.png',
           height: 48,
           fit: BoxFit.contain,
         ),
@@ -104,7 +99,7 @@ class GlobalFooter extends StatelessWidget {
         const Text(
           'Making Life Easier For The Next Person',
           style: TextStyle(
-            color: Colors.white54,
+            color: AppColors.textMuted,
             fontSize: 14,
             height: 1.6,
             fontStyle: FontStyle.italic,
@@ -114,7 +109,7 @@ class GlobalFooter extends StatelessWidget {
         const Text(
           'Creating powerful, user-friendly software solutions for businesses and individuals.',
           style: TextStyle(
-            color: Colors.white70,
+            color: AppColors.textSecondary,
             height: 1.6,
           ),
         ),
@@ -137,12 +132,13 @@ class GlobalFooter extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: AppColors.border),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(
         icon,
-        color: Colors.white70,
+        color: AppColors.textSecondary,
         size: 20,
       ),
     );
@@ -155,7 +151,7 @@ class GlobalFooter extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
@@ -169,7 +165,7 @@ class GlobalFooter extends StatelessWidget {
                 child: Text(
                   link,
                   style: const TextStyle(
-                    color: Colors.white54,
+                    color: AppColors.textMuted,
                     fontSize: 14,
                     height: 1.6,
                   ),
@@ -187,7 +183,7 @@ class GlobalFooter extends StatelessWidget {
         Text(
           '© ${DateTime.now().year} Philoxenic. All rights reserved.',
           style: const TextStyle(
-            color: Colors.white38,
+            color: AppColors.textMuted,
             fontSize: 13,
           ),
         ),
