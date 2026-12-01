@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:philoxenic_web/core/design_system/colors.dart';
 import 'package:philoxenic_web/core/design_system/spacing.dart';
 import 'package:philoxenic_web/core/widgets/ui_kit.dart';
@@ -37,7 +38,15 @@ class _HeroSection extends StatelessWidget {
   }
 }
 
-class _ContactFormSection extends StatelessWidget {
+class _ContactFormSection extends StatefulWidget {
+  @override
+  State<_ContactFormSection> createState() => _ContactFormSectionState();
+}
+
+class _ContactFormSectionState extends State<_ContactFormSection> {
+  // Moves the form, with everything typed into it, between the two layouts.
+  final _formCardKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     return PageSection(
@@ -47,7 +56,7 @@ class _ContactFormSection extends StatelessWidget {
           if (constraints.maxWidth < 900) {
             return Column(
               children: [
-                _FormCard(),
+                _FormCard(key: _formCardKey),
                 const SizedBox(height: 48),
                 _BenefitsCard(),
               ],
@@ -56,7 +65,7 @@ class _ContactFormSection extends StatelessWidget {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(flex: 3, child: _FormCard()),
+              Expanded(flex: 3, child: _FormCard(key: _formCardKey)),
               const SizedBox(width: 48),
               Expanded(flex: 2, child: _BenefitsCard()),
             ],
@@ -68,6 +77,8 @@ class _ContactFormSection extends StatelessWidget {
 }
 
 class _FormCard extends StatelessWidget {
+  const _FormCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -119,6 +130,26 @@ class _ContactFormState extends State<_ContactForm> {
     super.dispose();
   }
 
+  DemoRequest get _request => DemoRequest(
+        name: _name.text,
+        email: _email.text,
+        company: _company.text,
+        phone: _phone.text,
+        interest: contactInterests[_interest]!,
+        message: _message.text,
+      );
+
+  Future<void> _copy(String text, String confirmation) async {
+    String result;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      result = confirmation;
+    } catch (_) {
+      result = 'Copying did not work. Please email us at $contactEmail.';
+    }
+    if (mounted) setState(() => _status = result);
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       setState(() {
@@ -128,22 +159,24 @@ class _ContactFormState extends State<_ContactForm> {
       return;
     }
 
-    final opened = await openDemoRequest(
-      buildDemoRequestUri(
-        name: _name.text,
-        email: _email.text,
-        company: _company.text,
-        phone: _phone.text,
-        interest: contactInterests[_interest]!,
-        message: _message.text,
-      ),
-    );
+    final request = _request;
+    if (request.isTooLongForEmail) {
+      setState(() {
+        _status =
+            'Your request is too long to open in an email app. Shorten your message, or copy it and email it to $contactEmail.';
+      });
+      return;
+    }
+
+    final opened = await openDemoRequest(request.mailtoUri);
     if (!mounted) return;
 
+    // On the web "opened" is true even without a mail app, so never claim
+    // that one did open.
     setState(() {
       _status = opened
-          ? 'Press send in your email app to finish your request. If it did not open, email us at $contactEmail.'
-          : 'We could not open your email app. Please email us at $contactEmail.';
+          ? 'Press send in your email app to finish your request. If nothing opened, copy your message and email it to $contactEmail.'
+          : 'We could not open your email app. Copy your message and email it to $contactEmail.';
     });
   }
 
@@ -171,6 +204,7 @@ class _ContactFormState extends State<_ContactForm> {
           _CustomTextField(
             controller: _name,
             labelText: 'Full Name *',
+            inputLimit: 100,
             hintText: 'Name & Surname',
             validator: validateRequired,
           ),
@@ -178,6 +212,7 @@ class _ContactFormState extends State<_ContactForm> {
           _CustomTextField(
             controller: _email,
             labelText: 'Work Email *',
+            inputLimit: 254,
             hintText: 'john@company.com',
             keyboardType: TextInputType.emailAddress,
             validator: validateEmail,
@@ -186,6 +221,7 @@ class _ContactFormState extends State<_ContactForm> {
           _CustomTextField(
             controller: _company,
             labelText: 'Company Name *',
+            inputLimit: 100,
             hintText: 'Your Company',
             validator: validateRequired,
           ),
@@ -193,6 +229,7 @@ class _ContactFormState extends State<_ContactForm> {
           _CustomTextField(
             controller: _phone,
             labelText: 'Phone Number',
+            inputLimit: 30,
             hintText: '+27 XX XXX XXXX',
             keyboardType: TextInputType.phone,
           ),
@@ -236,12 +273,27 @@ class _ContactFormState extends State<_ContactForm> {
               liveRegion: true,
               child: SelectableText(_status!, style: theme.bodyMedium),
             ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _copy(
+                    _request.body,
+                    'Message copied. Email it to $contactEmail.',
+                  ),
+                  icon: const Icon(Icons.copy, size: 18),
+                  label: const Text('Copy message'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _copy(contactEmail, 'Address copied.'),
+                  icon: const Icon(Icons.alternate_email, size: 18),
+                  label: const Text('Copy address'),
+                ),
+              ],
+            ),
           ],
-          const SizedBox(height: 16),
-          Text(
-            'By submitting this form, you agree to our Privacy Policy.',
-            style: theme.bodySmall,
-          ),
         ],
       ),
     );
@@ -254,6 +306,9 @@ class _CustomTextField extends StatelessWidget {
   final String hintText;
   final int maxLines;
   final int? maxLength;
+
+  /// Caps the input without showing a character counter.
+  final int? inputLimit;
   final TextInputType? keyboardType;
   final FormFieldValidator<String>? validator;
 
@@ -263,6 +318,7 @@ class _CustomTextField extends StatelessWidget {
     required this.hintText,
     this.maxLines = 1,
     this.maxLength,
+    this.inputLimit,
     this.keyboardType,
     this.validator,
   });
@@ -273,6 +329,9 @@ class _CustomTextField extends StatelessWidget {
       controller: controller,
       maxLines: maxLines,
       maxLength: maxLength,
+      inputFormatters: [
+        if (inputLimit != null) LengthLimitingTextInputFormatter(inputLimit),
+      ],
       keyboardType: keyboardType,
       validator: validator,
       decoration: InputDecoration(
