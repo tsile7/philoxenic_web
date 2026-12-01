@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../config/privacy/cookie_consent_service.dart';
 import '../../config/analytics/analytics_service.dart';
+import '../design_system/colors.dart';
 
 class CookieConsentBanner extends StatefulWidget {
   const CookieConsentBanner({super.key});
@@ -72,24 +73,13 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
-    return SlideTransition(
-      position: _slideAnimation,
-      child: Positioned(
-        // Position at absolute bottom
-        bottom: 0,
-        left: 0,
-        right: 0,
-        child: Container(
-          // Add subtle top shadow
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, -5),
-              ),
-            ],
-          ),
+    return Positioned(
+      // Position at absolute bottom
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: SlideTransition(
+        position: _slideAnimation,
           child: SafeArea(
             // Only apply SafeArea to bottom
             top: false,
@@ -107,15 +97,15 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                     maxWidth: isMobile ? double.infinity : 580,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0a0a0a),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(100),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.border,
                       width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.6),
+                        color: AppColors.textPrimary.withValues(alpha: 0.14),
                         blurRadius: 25,
                         offset: const Offset(0, 8),
                       ),
@@ -129,20 +119,20 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Cookie Icon
-                        Container(
+                        // Cookie icon, dropped on phones to leave room for text
+                        if (!isMobile) Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2ECC71).withOpacity(0.15),
+                            color: AppColors.primarySoft,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.cookie_outlined,
-                            color: Color(0xFF2ECC71),
+                            color: AppColors.primary,
                             size: 16,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        if (!isMobile) const SizedBox(width: 12),
                         
                         // Text
                         Flexible(
@@ -151,7 +141,7 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
                                 ? 'We use cookies' 
                                 : 'We use cookies to improve experience',
                             style: const TextStyle(
-                              color: Colors.white70,
+                              color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -178,7 +168,6 @@ class _CookieConsentBannerState extends State<CookieConsentBanner>
               ),
             ),
           ),
-        ),
       ),
     );
   }
@@ -226,25 +215,15 @@ class _PillButtonState extends State<_PillButton> {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            gradient: widget.isPrimary
-                ? LinearGradient(
-                    colors: [
-                      _isHovered ? const Color(0xFF34D77E) : const Color(0xFF2ECC71),
-                      _isHovered ? const Color(0xFF0DE4FF) : const Color(0xFF00D4FF),
-                    ],
-                  )
-                : null,
-            color: !widget.isPrimary
-                ? (_isHovered 
-                    ? Colors.white.withOpacity(0.15) 
-                    : Colors.white.withOpacity(0.08))
-                : null,
+            color: widget.isPrimary
+                ? (_isHovered ? AppColors.primaryHover : AppColors.primary)
+                : (_isHovered ? AppColors.border : AppColors.surfaceAlt),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             widget.label,
             style: TextStyle(
-              color: widget.isPrimary ? Colors.white : Colors.white70,
+              color: widget.isPrimary ? Colors.white : AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,

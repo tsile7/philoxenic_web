@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-//import '../routing/route_utils.dart';
+import '../design_system/colors.dart';
 
 class MobileNavDrawer extends StatelessWidget {
   const MobileNavDrawer({super.key});
@@ -8,7 +8,8 @@ class MobileNavDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFF0a0a0a),
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,7 +26,7 @@ class MobileNavDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1, color: Colors.white12),
+            const Divider(height: 1),
             const SizedBox(height: 8),
             // const _Item('Platform', '/platform'),
             const _Item('About', '/about'),
@@ -59,19 +60,10 @@ class _Item extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         decoration: BoxDecoration(
-          gradient: active
-              ? LinearGradient(
-                  colors: [
-                    const Color(0xFF2ECC71).withOpacity(0.1),
-                    const Color(0xFF00D4FF).withOpacity(0.1),
-                  ],
-                )
-              : null,
+          color: active ? AppColors.primarySoft : Colors.transparent,
           border: Border(
             left: BorderSide(
-              color: active 
-                  ? const Color(0xFF2ECC71) 
-                  : Colors.transparent,
+              color: active ? AppColors.primary : Colors.transparent,
               width: 3,
             ),
           ),
@@ -83,18 +75,16 @@ class _Item extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                color: active 
-                    ? const Color(0xFF2ECC71) 
-                    : Colors.white70,
+                color: active ? AppColors.primary : AppColors.textSecondary,
                 letterSpacing: 0.3,
               ),
             ),
             if (active) ...[
               const Spacer(),
-              Icon(
+              const Icon(
                 Icons.arrow_forward_ios,
                 size: 14,
-                color: const Color(0xFF2ECC71),
+                color: AppColors.primary,
               ),
             ],
           ],
