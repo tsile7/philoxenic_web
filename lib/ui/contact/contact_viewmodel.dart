@@ -22,33 +22,51 @@ String? validateEmail(String? value) {
       : 'Enter a valid email address';
 }
 
-/// A mailto link that opens the visitor's mail app with the request filled in.
-Uri buildDemoRequestUri({
-  required String name,
-  required String email,
-  required String company,
-  required String phone,
-  required String interest,
-  required String message,
-}) {
-  final subject = 'Demo request from ${name.trim()} (${company.trim()})';
-  final body = [
-    'Full name: ${name.trim()}',
-    'Work email: ${email.trim()}',
-    'Company: ${company.trim()}',
-    if (phone.trim().isNotEmpty) 'Phone: ${phone.trim()}',
-    'Interested in: $interest',
-    '',
-    message.trim().replaceAll(RegExp(r'\r?\n'), '\r\n'),
-  ].join('\r\n');
+/// Longer links risk being cut off or ignored by some mail apps. Accented
+/// characters and emoji take up far more of it than plain letters.
+const maxMailtoLength = 1900;
 
-  // Encoded by hand: Uri's queryParameters would turn spaces into "+", which
-  // mail apps show literally.
-  return Uri.parse(
-    'mailto:$contactEmail'
-    '?subject=${Uri.encodeComponent(subject)}'
-    '&body=${Uri.encodeComponent(body)}',
-  );
+class DemoRequest {
+  final String name;
+  final String email;
+  final String company;
+  final String phone;
+  final String interest;
+  final String message;
+
+  const DemoRequest({
+    required this.name,
+    required this.email,
+    required this.company,
+    required this.phone,
+    required this.interest,
+    required this.message,
+  });
+
+  String get subject =>
+      'Demo request from ${name.trim()} (${company.trim()})';
+
+  String get body => [
+        'Full name: ${name.trim()}',
+        'Work email: ${email.trim()}',
+        'Company: ${company.trim()}',
+        if (phone.trim().isNotEmpty) 'Phone: ${phone.trim()}',
+        'Interested in: $interest',
+        '',
+        message.trim().replaceAll(RegExp(r'\r?\n'), '\r\n'),
+      ].join('\r\n');
+
+  /// A mailto link that opens the visitor's mail app with the request filled
+  /// in. Encoded by hand: Uri's queryParameters would turn spaces into "+",
+  /// which mail apps show literally.
+  Uri get mailtoUri => Uri.parse(
+        'mailto:$contactEmail'
+        '?subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}',
+      );
+
+  bool get isTooLongForEmail =>
+      mailtoUri.toString().length > maxMailtoLength;
 }
 
 /// Returns false if nothing could open the link.
