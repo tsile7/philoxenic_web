@@ -452,7 +452,7 @@ class _ContactInfoSection extends StatelessWidget {
               _ContactInfoCard(
                 icon: Icons.phone_outlined,
                 title: 'Call Us',
-                content: '+27 76 056 6738',
+                content: '+27 66 357 6841',
                 description: 'Mon-Fri from 9am to 4pm SAST',
                 delay: 200,
               ),
